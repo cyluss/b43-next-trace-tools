@@ -309,7 +309,9 @@ def parse_qemu_vfio(path):
         if m["ts"]:
             ts = float(m["ts"])
         elif m["iso"]:
-            ts = datetime.datetime.strptime(m["iso"], "%Y-%m-%dT%H:%M:%S.%fZ").replace(
+            # QEMU can leave out the fraction
+            form = "%Y-%m-%dT%H:%M:%S.%fZ" if "." in m["iso"] else "%Y-%m-%dT%H:%M:%SZ"
+            ts = datetime.datetime.strptime(m["iso"], form).replace(
                 tzinfo=datetime.timezone.utc).timestamp()
         args = [a.strip() for a in m["args"].split(",")]
         if m["ev"] == "vfio_pci_write_config":
